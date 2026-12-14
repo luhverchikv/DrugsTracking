@@ -1,25 +1,22 @@
 # main.py
+import asyncio
+
 from loguru import logger
-from sqlalchemy import select, func
 
-from database.db import SessionLocal
-from database.init_db import init_db
-from database.models import Region, Drug, Pharmacy, Price
+from database.init_db import init_db, close_db
 
 
-def main():
-    logger.info("Инициализация базы данных...")
-    init_db()
+async def main():
+    try:
+        logger.info("Инициализация базы данных...")
 
-    with SessionLocal() as session:
-        for model in (Region, Drug, Pharmacy, Price):
-            count = session.scalar(select(func.count()).select_from(model))
-            logger.info(f"{model.__tablename__}: {count} строк")
+        await init_db()
 
-    # Следующие шаги:
-    # create_pharmacies_103()  — парсер аптек
-    # parse_prices()           — парсер цен по DRUGS × REGIONS
+        logger.success("База данных успешно инициализирована!")
+
+    finally:
+        await close_db()
 
 
 if __name__ == "__main__":
-    main()
+    asyncio.run(main())
