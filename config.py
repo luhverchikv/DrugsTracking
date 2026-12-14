@@ -1,5 +1,22 @@
 # config.py
-# config.py
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    database_url: str = "sqlite+aiosqlite:///./drugs.db"
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+
+settings = Settings()
+
+
+
 """Конфигурация парсера цен apteka.103.by (таблетка)."""
 
 # Шаблон ссылки: {drug} — часть из DRUGS, {region} — ключ из REGIONS
